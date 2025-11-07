@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fun Profile Dashboard</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 107, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 107, 0.6); }
+    }
+    
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .wiggle-hover:hover {
+      animation: wiggle 0.5s ease-in-out infinite;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #E0F2FE 0%, #BFDBFE 50%, #A7F3D0 100%);
+    }
+    
+    .soft-blue-gradient {
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    }
+    
+    .soft-green-gradient {
+      background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+    }
+    
+    .soft-white-gradient {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+    }
+    
+    .blue-accent {
+      background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+    }
+    
+    .green-accent {
+      background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .map-marker {
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    
+    .map-marker:hover {
+      transform: scale(1.2);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="min-h-full">
+  <div id="app" class="min-h-full p-8 gradient-bg"><!-- Header Section -->
+   <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-8 float-animation">
+     <h1 id="dashboard-title" class="text-5xl font-bold mb-2">🏙️ Dashboard Fasilitas Samarinda</h1>
+     <p class="text-xl opacity-90">Informasi fasilitas publik di kota Samarinda</p>
+    </div><!-- City Info Brief -->
+    <div class="text-center mb-8">
+     <div class="rounded-3xl p-6 card-shadow max-w-2xl mx-auto soft-white-gradient border border-blue-100">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center text-4xl pulse-glow blue-accent shadow-lg">
+       🏙️
+      </div>
+      <h2 id="profile-name" class="text-3xl font-bold mb-2">Samarinda</h2>
+      <p id="profile-title" class="text-lg mb-3 opacity-80 font-medium">Kota Tepian</p>
+      <p id="profile-bio" class="text-base opacity-70 leading-relaxed">Ibu kota Kalimantan Timur dengan berbagai fasilitas publik</p>
+     </div>
+    </div><!-- Facilities Section -->
+    <div class="space-y-6"><!-- Navigation Tabs -->
+     <div class="rounded-3xl p-6 card-shadow soft-white-gradient border border-blue-100">
+      <h3 class="text-xl font-bold mb-4 flex items-center text-slate-700"><span class="text-2xl mr-3">🏢</span> Fasilitas Publik</h3>
+      <div class="flex flex-wrap gap-3 mb-6"><button onclick="showTab('semua')" id="tab-semua" class="px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm blue-accent text-blue-700 shadow-sm border border-blue-200"> 🏙️ Semua </button> <button onclick="showTab('gor')" id="tab-gor" class="px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm bg-white text-slate-600 hover:bg-blue-50 border border-slate-200 shadow-sm"> ⚽ GOR </button> <button onclick="showTab('perpustakaan')" id="tab-perpustakaan" class="px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm bg-white text-slate-600 hover:bg-blue-50 border border-slate-200 shadow-sm"> 📚 Perpustakaan </button> <button onclick="showTab('taman')" id="tab-taman" class="px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm bg-white text-slate-600 hover:bg-blue-50 border border-slate-200 shadow-sm"> 🍃 Taman </button>
+      </div><!-- Facility Lists -->
+      <div id="content-semua" class="facility-content">
+       <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+        <h4 class="text-lg font-bold text-gray-800 mb-4 sticky top-0 bg-white py-2 z-10 border-b border-gray-200">📋 Semua Fasilitas Publik Samarinda (31 Total)</h4><!-- Section: GOR & Olahraga -->
+        <div class="mb-6">
+         <h5 class="text-md font-semibold text-green-700 mb-3 flex items-center"><span class="text-xl mr-2">⚽</span> Fasilitas Olahraga (7 Lokasi)</h5>
+         <div class="grid grid-cols-1 gap-3">
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">⚽</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">GOR 27 September</h4>
+            <p class="text-sm text-gray-600">Gelanggang olahraga dengan fasilitas lengkap</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Samarinda Kota
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">⚽</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">GOR Sempaja</h4>
+            <p class="text-sm text-gray-600">Gelanggang olahraga di area Sempaja</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Sempaja
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🏟️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Stadion Gelora Kadrie Oening</h4>
+            <p class="text-sm text-gray-600">Stadion utama untuk pertandingan sepak bola</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Sempaja
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">⚽</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Lapangan Ruhui Rahayu</h4>
+            <p class="text-sm text-gray-600">Lapangan olahraga komunitas</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Ruhui Rahayu
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🏟️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Lapangan Stadion Utama Palaran</h4>
+            <p class="text-sm text-gray-600">Lapangan utama di kawasan Palaran</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Palaran
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">⚽</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Lapangan Polder Air Hitam</h4>
+            <p class="text-sm text-gray-600">Lapangan olahraga masyarakat</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Air Hitam
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🏀</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Lapangan Parkir Islamic Center</h4>
+            <p class="text-sm text-gray-600">Area olahraga serbaguna</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Islamic Center
+            </div>
+           </div>
+          </div>
+         </div>
+        </div><!-- Section: Perpustakaan -->
+        <div class="mb-6">
+         <h5 class="text-md font-semibold text-blue-700 mb-3 flex items-center"><span class="text-xl mr-2">📚</span> Perpustakaan &amp; Pusat Belajar (17 Lokasi)</h5>
+         <div class="grid grid-cols-1 gap-3">
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🏛️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Dinas Perpustakaan dan Kearsipan Kota</h4>
+            <p class="text-sm text-gray-600">Perpustakaan utama kota Samarinda</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Pusat Kota
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🏛️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Dinas Perpustakaan Provinsi Kaltim</h4>
+            <p class="text-sm text-gray-600">Perpustakaan tingkat provinsi</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Gedung Juanda
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Universitas Mulawarman</h4>
+            <p class="text-sm text-gray-600">Perpustakaan universitas terbesar di Kaltim</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Kampus Unmul
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🕌</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Islamic Center</h4>
+            <p class="text-sm text-gray-600">Perpustakaan dengan koleksi Islam</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Islamic Center
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan UINSI Samarinda</h4>
+            <p class="text-sm text-gray-600">Perpustakaan universitas Islam negeri</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 UINSI
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🏦</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Bank Indonesia</h4>
+            <p class="text-sm text-gray-600">Perpustakaan khusus ekonomi dan keuangan</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Bank Indonesia
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">UPT. Perpustakaan UNTAG</h4>
+            <p class="text-sm text-gray-600">Perpustakaan Universitas 17 Agustus</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 UNTAG
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">📖</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Bacaan Dewi</h4>
+            <p class="text-sm text-gray-600">Taman bacaan masyarakat</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Samarinda
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">💻</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan STMIK Widya Cipta Dharma</h4>
+            <p class="text-sm text-gray-600">Perpustakaan STMIK teknologi</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 STMIK WCD
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🏘️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Umum Kelurahan Bugis</h4>
+            <p class="text-sm text-gray-600">Perpustakaan tingkat kelurahan</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Kelurahan Bugis
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">📚</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Ramah Baca</h4>
+            <p class="text-sm text-gray-600">Komunitas baca masyarakat</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Samarinda
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🏛️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan BPMP Kaltim</h4>
+            <p class="text-sm text-gray-600">Perpustakaan BPMP Kalimantan Timur</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 BPMP Kaltim
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Politeknik Negeri Samarinda</h4>
+            <p class="text-sm text-gray-600">Perpustakaan Politeknik Negeri</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 Polnes
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan IAIN Samarinda</h4>
+            <p class="text-sm text-gray-600">Perpustakaan Institut Agama Islam Negeri</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 IAIN
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Universitas Widya Gama Mahakam</h4>
+            <p class="text-sm text-gray-600">Perpustakaan UWGM</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 UWGM
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-blue-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Perpustakaan Universitas Nahdlatul Wathan</h4>
+            <p class="text-sm text-gray-600">Perpustakaan UNW</p>
+            <div class="mt-1 text-xs text-blue-600 font-medium">
+             📍 UNW
+            </div>
+           </div>
+          </div>
+         </div>
+        </div><!-- Section: Taman & Ruang Hijau -->
+        <div class="mb-6">
+         <h5 class="text-md font-semibold text-green-700 mb-3 flex items-center"><span class="text-xl mr-2">🍃</span> Taman &amp; Ruang Hijau (7 Lokasi)</h5>
+         <div class="grid grid-cols-1 gap-3">
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🌊</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Bebaya Tepian Mahakam</h4>
+            <p class="text-sm text-gray-600">Taman wisata dengan pemandangan sungai Mahakam</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Tepian Mahakam
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🌳</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Wisata Alam Unmul (KRUS)</h4>
+            <p class="text-sm text-gray-600">Kebun Raya Unmul Samarinda</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Kampus Unmul
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🎓</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Cerdas Samarinda</h4>
+            <p class="text-sm text-gray-600">Taman edukatif untuk keluarga</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Samarinda
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🌊</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Mahakam (Waterfront Area)</h4>
+            <p class="text-sm text-gray-600">Area waterfront di tepian Mahakam</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Waterfront
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🌳</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Segiri</h4>
+            <p class="text-sm text-gray-600">Taman kota di area Segiri</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Segiri
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🌳</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Samarendah</h4>
+            <p class="text-sm text-gray-600">Taman kota di area Samarendah</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Samarendah
+            </div>
+           </div>
+          </div>
+          <div class="flex items-start p-3 rounded-lg border border-green-200 hover:shadow-md transition-shadow" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);"><span class="text-xl mr-3 mt-1">🏛️</span>
+           <div class="flex-1">
+            <h4 class="font-semibold text-gray-800 mb-1">Taman Makam Pahlawan Kesuma Bangsa</h4>
+            <p class="text-sm text-gray-600">Taman makam pahlawan nasional</p>
+            <div class="mt-1 text-xs text-green-600 font-medium">
+             📍 Kesuma Bangsa
+            </div>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div id="content-gor" class="facility-content hidden">
+       <h3 class="text-xl font-bold mb-4">⚽ Gelanggang Olahraga</h3>
+       <div class="space-y-3 max-h-64 overflow-y-auto">
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">GOR 27 September</h4>
+          <p class="text-sm opacity-70">Gelanggang olahraga dengan fasilitas lengkap</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Gor Sempaja</h4>
+          <p class="text-sm opacity-70">Gelanggang olahraga di area Sempaja</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Stadion Gelora Kadrie Oening</h4>
+          <p class="text-sm opacity-70">Stadion utama di Sempaja</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Lapangan Ruhui Rahayu</h4>
+          <p class="text-sm opacity-70">Lapangan olahraga di Ruhui Rahayu</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Lapangan Parkir Islamic Center</h4>
+          <p class="text-sm opacity-70">Area olahraga di Islamic Center</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Lapangan Stadion Utama Palaran</h4>
+          <p class="text-sm opacity-70">Lapangan utama di Palaran</p>
+         </div>
+        </div>
+        <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">⚽</span>
+         <div>
+          <h4 class="font-semibold">Lapangan Polder Air Hitam</h4>
+          <p class="text-sm opacity-70">Lapangan olahraga di Air Hitam</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div id="content-perpustakaan" class="facility-content hidden">
+      <h3 class="text-xl font-bold mb-4">📚 Perpustakaan</h3>
+      <div class="space-y-3 max-h-64 overflow-y-auto">
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Dinas Perpustakaan dan Kearsipan Kota Samarinda</h4>
+         <p class="text-sm opacity-70">Perpustakaan utama kota Samarinda</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Dinas Perpustakaan dan Kearsipan Daerah Provinsi Kaltim</h4>
+         <p class="text-sm opacity-70">Gedung Juanda</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan UINSI Samarinda</h4>
+         <p class="text-sm opacity-70">Perpustakaan universitas Islam</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan Islamic Center Samarinda</h4>
+         <p class="text-sm opacity-70">Perpustakaan di Islamic Center</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan Umum Kelurahan Bugis</h4>
+         <p class="text-sm opacity-70">Perpustakaan tingkat kelurahan</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan Universitas Mulawarman</h4>
+         <p class="text-sm opacity-70">Perpustakaan universitas terbesar di Kaltim</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan BPMP Kaltim</h4>
+         <p class="text-sm opacity-70">Perpustakaan BPMP Kalimantan Timur</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Perpustakaan Bank Indonesia</h4>
+         <p class="text-sm opacity-70">Perpustakaan khusus ekonomi dan keuangan</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">UPT. Perpustakaan UNTAG Samarinda</h4>
+         <p class="text-sm opacity-70">Perpustakaan Universitas 17 Agustus</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Taman Bacaan Dewi</h4>
+         <p class="text-sm opacity-70">Taman bacaan masyarakat</p>
+        </div>
+       </div>
+       <div class="flex items-center p-3 rounded-xl bg-blue-50 border border-blue-200"><span class="text-2xl mr-3">📚</span>
+        <div>
+         <h4 class="font-semibold">Ramah Baca</h4>
+         <p class="text-sm opacity-70">Komunitas baca masyarakat</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="content-taman" class="facility-content hidden">
+     <h3 class="text-xl font-bold mb-4">🍃 Taman &amp; Ruang Hijau</h3>
+     <div class="space-y-3 max-h-64 overflow-y-auto">
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Samarendah</h4>
+        <p class="text-sm opacity-70">Taman kota di area Samarendah</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Cerdas Samarinda</h4>
+        <p class="text-sm opacity-70">Taman edukatif untuk keluarga</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Bebaya Tepian Mahakam</h4>
+        <p class="text-sm opacity-70">Taman wisata dengan view sungai Mahakam</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Mahakam (Waterfront Area)</h4>
+        <p class="text-sm opacity-70">Area waterfront di tepian Mahakam</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Segiri</h4>
+        <p class="text-sm opacity-70">Taman kota di area Segiri</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Wisata Alam Unmul (KRUS)</h4>
+        <p class="text-sm opacity-70">Kebun Raya Unmul Samarinda</p>
+       </div>
+      </div>
+      <div class="flex items-center p-3 rounded-xl bg-green-50 border border-green-200"><span class="text-2xl mr-3">🍃</span>
+       <div>
+        <h4 class="font-semibold">Taman Makam Pahlawan Kesuma Bangsa</h4>
+        <p class="text-sm opacity-70">Taman makam pahlawan nasional</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div> <!-- Map and Statistics Section -->
+  <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8"><!-- Location Card -->
+   <div class="rounded-3xl p-6 card-shadow soft-white-gradient border border-blue-100">
+    <div class="flex items-center mb-6"><span class="text-2xl mr-3">📍</span>
+     <div>
+      <h3 class="text-xl font-bold text-slate-700">Peta Lokasi</h3>
+      <p id="location-text" class="text-sm text-slate-600 mt-1">Samarinda, Kalimantan Timur</p>
+     </div>
+    </div><!-- Interactive Map -->
+    <div class="rounded-2xl overflow-hidden relative h-80 border-2 border-blue-100 bg-white"><iframe src="https://dheaamaliaptri.github.io/SIG_Peta-Persebaran-Fasilitas-Publik/" class="w-full h-full border-0 rounded-2xl" title="Peta Persebaran Fasilitas Publik Samarinda" loading="lazy"> </iframe> <!-- Overlay untuk menunjukkan ini adalah peta interaktif -->
+     <div class="absolute top-3 left-3 bg-white bg-opacity-90 px-3 py-1 rounded-lg text-xs font-medium text-gray-700 shadow-sm">
+      🗺️ Peta Interaktif
+     </div>
+     <div class="absolute bottom-3 right-3 bg-blue-500 bg-opacity-90 px-3 py-1 rounded-lg text-xs font-medium text-white shadow-sm">
+      📍 Klik untuk detail lokasi
+     </div>
+    </div>
+   </div><!-- Statistics Section -->
+   <div class="rounded-3xl p-6 card-shadow soft-white-gradient border border-blue-100">
+    <div class="flex items-center mb-6"><span class="text-2xl mr-3">📊</span>
+     <h3 class="text-xl font-bold text-slate-700">Statistik Fasilitas</h3>
+    </div><!-- Stats Cards -->
+    <div class="grid grid-cols-1 gap-4 mb-6">
+     <div class="rounded-2xl p-4 border border-green-200 soft-green-gradient shadow-sm">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center"><span class="text-2xl mr-3">⚽</span> <span class="text-sm font-medium text-green-700">GOR &amp; Olahraga</span>
+       </div>
+       <div class="text-xl font-bold text-green-800" id="stat-projects">
+        7
+       </div>
+      </div>
+     </div>
+     <div class="rounded-2xl p-4 border border-blue-200 soft-blue-gradient shadow-sm">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center"><span class="text-2xl mr-3">📚</span> <span class="text-sm font-medium text-blue-700">Perpustakaan</span>
+       </div>
+       <div class="text-xl font-bold text-blue-800" id="stat-followers">
+        17
+       </div>
+      </div>
+     </div>
+     <div class="rounded-2xl p-4 border border-green-200 soft-green-gradient shadow-sm">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center"><span class="text-2xl mr-3">🍃</span> <span class="text-sm font-medium text-green-700">Taman &amp; Ruang Hijau</span>
+       </div>
+       <div class="text-xl font-bold text-green-800" id="stat-following">
+        7
+       </div>
+      </div>
+     </div>
+    </div><!-- Summary Stats -->
+    <div class="p-4 rounded-2xl border-2 border-blue-200 blue-accent shadow-sm">
+     <div class="text-center">
+      <div class="text-3xl font-bold text-blue-700 mb-1">
+       31
+      </div>
+      <div class="text-sm font-medium text-blue-800">
+       Total Fasilitas Publik
+      </div>
+      <div class="text-xs text-blue-600 mt-1">
+       Tersebar di seluruh Samarinda
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Bottom Summary Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+   <div class="rounded-3xl p-6 text-center card-shadow wiggle-hover border border-green-200 soft-green-gradient">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl green-accent shadow-lg">
+     ⚽
+    </div>
+    <h4 class="text-lg font-bold text-slate-800 mb-2">Fasilitas Olahraga</h4>
+    <p class="text-sm text-slate-600 leading-relaxed">Gelanggang olahraga dan lapangan untuk berbagai cabang olahraga</p>
+    <div class="mt-3 text-xs font-medium text-green-700">
+     7 Lokasi Tersedia
+    </div>
+   </div>
+   <div class="rounded-3xl p-6 text-center card-shadow wiggle-hover border border-blue-200 soft-blue-gradient">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl blue-accent shadow-lg">
+     📚
+    </div>
+    <h4 class="text-lg font-bold text-slate-800 mb-2">Fasilitas Pendidikan</h4>
+    <p class="text-sm text-slate-600 leading-relaxed">Perpustakaan dan pusat pembelajaran untuk masyarakat</p>
+    <div class="mt-3 text-xs font-medium text-blue-700">
+     17 Lokasi Tersedia
+    </div>
+   </div>
+   <div class="rounded-3xl p-6 text-center card-shadow wiggle-hover border border-green-200 soft-green-gradient">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl green-accent shadow-lg">
+     🍃
+    </div>
+    <h4 class="text-lg font-bold text-slate-800 mb-2">Ruang Hijau</h4>
+    <p class="text-sm text-slate-600 leading-relaxed">Taman kota dan area rekreasi untuk keluarga</p>
+    <div class="mt-3 text-xs font-medium text-green-700">
+     7 Lokasi Tersedia
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#E0F2FE",
+      surface_color: "#FFFFFF",
+      text_color: "#1E293B",
+      primary_action_color: "#7DD3FC",
+      secondary_action_color: "#A7F3D0",
+      font_family: "system-ui",
+      font_size: 16,
+      city_name: "Samarinda",
+      city_description: "Kota Tepian",
+      profile_bio: "Ibu kota Kalimantan Timur dengan berbagai fasilitas publik yang lengkap!",
+      location_text: "Samarinda, Kalimantan Timur",
+      stat_gor: "7",
+      stat_perpustakaan: "17",
+      stat_taman: "7"
+    };
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      // Apply background
+      document.getElementById('app').style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${primaryActionColor} 100%)`;
+      
+      // Apply font
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      
+      // Apply text color
+      document.getElementById('app').style.color = textColor;
+      
+      // Apply font sizes
+      document.getElementById('dashboard-title').style.fontSize = `${baseSize * 3.125}px`;
+      document.querySelector('.text-xl').style.fontSize = `${baseSize * 1.25}px`;
+      document.getElementById('profile-name').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('profile-title').style.fontSize = `${baseSize * 1.125}px`;
+      document.getElementById('profile-bio').style.fontSize = `${baseSize * 0.875}px`;
+      
+      // Update profile cards background
+      const cards = document.querySelectorAll('.card-shadow');
+      cards.forEach(card => {
+        card.style.backgroundColor = surfaceColor;
+      });
+      
+      // Update stats cards
+      const statCards = document.querySelectorAll('.grid.grid-cols-3 > div');
+      statCards.forEach(card => {
+        card.style.backgroundColor = secondaryActionColor;
+      });
+      
+      // Update activity cards
+      const activityCards = document.querySelectorAll('.grid.grid-cols-2 > div, .grid.grid-cols-1.md\\:grid-cols-3 > div');
+      activityCards.forEach(card => {
+        card.style.backgroundColor = surfaceColor;
+      });
+      
+      // Update text content
+      document.getElementById('profile-name').textContent = config.city_name || defaultConfig.city_name;
+      document.getElementById('profile-title').textContent = config.city_description || defaultConfig.city_description;
+      document.getElementById('profile-bio').textContent = config.profile_bio || defaultConfig.profile_bio;
+      document.getElementById('location-text').textContent = config.location_text || defaultConfig.location_text;
+      document.getElementById('stat-projects').textContent = config.stat_gor || defaultConfig.stat_gor;
+      document.getElementById('stat-followers').textContent = config.stat_perpustakaan || defaultConfig.stat_perpustakaan;
+      document.getElementById('stat-following').textContent = config.stat_taman || defaultConfig.stat_taman;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["city_name", config.city_name || defaultConfig.city_name],
+        ["city_description", config.city_description || defaultConfig.city_description],
+        ["profile_bio", config.profile_bio || defaultConfig.profile_bio],
+        ["location_text", config.location_text || defaultConfig.location_text],
+        ["stat_gor", config.stat_gor || defaultConfig.stat_gor],
+        ["stat_perpustakaan", config.stat_perpustakaan || defaultConfig.stat_perpustakaan],
+        ["stat_taman", config.stat_taman || defaultConfig.stat_taman]
+      ]);
+    }
+
+    // Tab Navigation Function
+    function showTab(tabName) {
+      // Hide all content
+      const contents = document.querySelectorAll('.facility-content');
+      contents.forEach(content => content.classList.add('hidden'));
+      
+      // Reset all tab buttons
+      const tabs = document.querySelectorAll('[id^="tab-"]');
+      tabs.forEach(tab => {
+        tab.className = 'px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm bg-gray-100 text-gray-600 hover:bg-blue-50';
+      });
+      
+      // Show selected content
+      document.getElementById(`content-${tabName}`).classList.remove('hidden');
+      
+      // Highlight selected tab
+      document.getElementById(`tab-${tabName}`).className = 'px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-sm';
+      document.getElementById(`tab-${tabName}`).style.background = 'linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%)';
+      document.getElementById(`tab-${tabName}`).style.color = '#1E40AF';
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a900b0649aea8a',t:'MTc2MjQ3ODM2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
